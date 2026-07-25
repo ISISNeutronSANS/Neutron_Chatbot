@@ -97,3 +97,14 @@ def extract_metadata(file_path: Path, content: str):
             metadata["facility"] = "ESS"
 
     return metadata
+
+def extract_abstract(content: str):
+    """
+    Extracts the abstract section from a markdown file.
+    The abstract is expected to be under a '## Abstract' header.
+    """
+    pattern = r'^##\s+Abstract\s*\n(.*?)(?=\n##\s+|$)'
+    match = re.search(pattern, content, re.DOTALL | re.MULTILINE | re.IGNORECASE)
+    if match:
+        return match.group(1).strip()
+    return ""

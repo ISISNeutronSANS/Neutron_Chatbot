@@ -38,6 +38,7 @@ NeutronGPT is a private, local RAG (Retrieval Augmented Generation) system desig
 ## Features
 
 - **Incremental Indexing**: Only processes new or modified files using a hash-based tracking system.
+- **Summarized Indexing**: Instead of splitting full text into many chunks, the system extracts the abstract of each document and uses an LLM to generate 2-5 key takeaways for indexing. This significantly reduces database size while maintaining core searchability.
 - **Metadata Enrichment**: Automatically extracts instrument, facility, and technique from YAML frontmatter and folder paths.
 - **Filtered Search**: Use the `filter key=value` command in the chatbot to narrow down results (e.g., `filter instrument=ZOOM`).
 - **Citations**: Every answer includes the source file paths used for the response.

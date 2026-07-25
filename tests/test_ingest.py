@@ -53,15 +53,21 @@ def test_hash_db_logic(mock_db_path):
         
         conn.close()
 
+@patch('src.ingest.OllamaLLM')
 @patch('src.ingest.Chroma')
 @patch('src.ingest.get_embeddings')
-def test_ingest_flow(mock_get_embeddings, mock_chroma, temp_dir, mock_db_path):
+def test_ingest_flow(mock_get_embeddings, mock_chroma, mock_ollama, temp_dir, mock_db_path):
     # Setup mock data
     markdown_dir = temp_dir / "markdown"
     markdown_dir.mkdir()
     file1 = markdown_dir / "test1.md"
-    file1.write_text("---\ninstrument: ZOOM\n---\nContent 1")
+    file1.write_text("---\ninstrument: ZOOM\n---\n## Abstract\nThis is a test abstract.")
     
+    # Mock LLM response
+    mock_llm_instance = MagicMock()
+    mock_llm_instance.invoke.return_value = "Summary: Key takeaway 1"
+    mock_ollama.return_value = mock_llm_instance
+
     # Override config paths and DB path
     with patch('src.ingest.DOC_PATH', str(markdown_dir)), \
          patch('src.ingest.CHROMA_PATH', str(temp_dir / "chroma")), \
@@ -76,15 +82,24 @@ def test_ingest_flow(mock_get_embeddings, mock_chroma, temp_dir, mock_db_path):
         assert mock_db_instance.add_documents.called
         # Verify it processed 1 file
         assert mock_db_instance.add_documents.call_count == 1
+        # Verify the content added was the summary
+        args, kwargs = mock_db_instance.add_documents.call_args
+        assert args[0][0].page_content == "Summary: Key takeaway 1"
 
+@patch('src.ingest.OllamaLLM')
 @patch('src.ingest.Chroma')
 @patch('src.ingest.get_embeddings')
-def test_ingest_incremental(mock_get_embeddings, mock_chroma, temp_dir, mock_db_path):
+def test_ingest_incremental(mock_get_embeddings, mock_chroma, mock_ollama, temp_dir, mock_db_path):
     markdown_dir = temp_dir / "markdown"
     markdown_dir.mkdir()
     file1 = markdown_dir / "test1.md"
-    file1.write_text("Content 1")
+    file1.write_text("## Abstract\nContent 1")
     
+    # Mock LLM response
+    mock_llm_instance = MagicMock()
+    mock_llm_instance.invoke.return_value = "Summary 1"
+    mock_ollama.return_value = mock_llm_instance
+
     with patch('src.ingest.DOC_PATH', str(markdown_dir)), \
          patch('src.ingest.CHROMA_PATH', str(temp_dir / "chroma")), \
          patch('src.ingest.HASH_DB', mock_db_path):
@@ -101,6 +116,6 @@ def test_ingest_incremental(mock_get_embeddings, mock_chroma, temp_dir, mock_db_
         assert mock_db_instance.add_documents.call_count == 1 # Still 1 from first run
         
         # Modify file and run again
-        file1.write_text("Content 2")
+        file1.write_text("## Abstract\nContent 2")
         ingest()
         assert mock_db_instance.add_documents.call_count == 2

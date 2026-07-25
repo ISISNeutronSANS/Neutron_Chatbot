@@ -4,12 +4,12 @@ from pathlib import Path
 from tqdm import tqdm
 
 from langchain_community.document_loaders import TextLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
 from embeddings import get_embeddings
 from langchain_community.vectorstores import Chroma
+from langchain_ollama import OllamaLLM
 
 from config import *
-from metadata import extract_metadata
+from metadata import extract_metadata, extract_abstract
 
 # Database to track file hashes for incremental updates
 HASH_DB = "data/hash_db.sqlite"
@@ -49,15 +49,11 @@ def ingest():
     )
 
     markdown_files = list(Path(DOC_PATH).rglob("*.md"))
-    # Limit to 2000 files as per user request
-    markdown_files = markdown_files[:2000]
-    print(f"Found {len(markdown_files)} markdown files to process")
+    print(f"Found {len(markdown_files)} markdown files")
 
-    splitter = RecursiveCharacterTextSplitter(
-        chunk_size=CHUNK_SIZE,
-        chunk_overlap=CHUNK_OVERLAP
-    )
-
+    # LLM for summarization
+    summary_model = OllamaLLM(model=LLM_MODEL)
+    
     processed_count = 0
     
     for file in tqdm(markdown_files, desc="Processing files"):
@@ -65,26 +61,34 @@ def ingest():
         if not should_process(conn, file, current_hash):
             continue
             
-        # For incremental update: remove existing chunks for this file
-        # Since we don't have a simple 'delete by metadata', we'd ideally track chunk IDs.
-        # For this version, we will just add them. To properly handle updates,
-        # we'd need to store which IDs belong to which file.
-        # Simplified: we just add. A more robust way is to use a unique ID for each chunk.
-        
         try:
             loader = TextLoader(str(file), encoding="utf8")
             docs = loader.load()
             
-            for doc in docs:
-                content = doc.page_content
-                doc.metadata = extract_metadata(file, content)
+            if not docs:
+                continue
 
-            chunks = splitter.split_documents(docs)
+            content = docs[0].page_content
+            metadata = extract_metadata(file, content)
+            abstract = extract_abstract(content)
             
-            # Use custom IDs for chunks to allow updates: file_path + index
-            chunk_ids = [f"{file}_{i}" for i in range(len(chunks))]
+            if not abstract:
+                print(f"No abstract found for {file}, skipping...")
+                continue
+
+            # Summarize abstract into 2-5 key takeaways
+            summary_prompt = f"Summarize the following abstract into 2-5 concise key takeaway points. Use a bulleted list.\n\nAbstract:\n{abstract}"
+            summary = summary_model.invoke(summary_prompt)
             
-            db.add_documents(chunks, ids=chunk_ids)
+            # Create a document with the summary as content
+            from langchain_core.documents import Document
+            doc = Document(
+                page_content=summary,
+                metadata=metadata
+            )
+            
+            # Use file path as unique ID to allow easy updates
+            db.add_documents([doc], ids=[str(file)])
             
             update_hash(conn, file, current_hash)
             processed_count += 1
