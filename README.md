@@ -1,0 +1,1 @@
+The idea of this project comes from https://medium.com/@connect.hashblock/from-markdown-files-to-ai-chatbot-my-local-docs-q-a-setup-c0c4e6a2cf24
