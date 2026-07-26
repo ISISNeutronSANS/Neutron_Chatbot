@@ -5,7 +5,7 @@ from tqdm import tqdm
 
 from langchain_community.document_loaders import TextLoader
 from embeddings import get_embeddings
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
 from langchain_ollama import OllamaLLM
 
 from config import *
@@ -57,9 +57,6 @@ def ingest():
     processed_count = 0
     
     for file in tqdm(markdown_files, desc="Processing files"):
-        current_hash = get_file_hash(file)
-        if not should_process(conn, file, current_hash):
-            continue
             
         try:
             loader = TextLoader(str(file), encoding="utf8")
@@ -77,8 +74,17 @@ def ingest():
                 continue
 
             # Summarize abstract into 2-5 key takeaways
-            summary_prompt = f"Summarize the following abstract into 2-5 concise key takeaway points. Use a bulleted list.\n\nAbstract:\n{abstract}"
-            summary = summary_model.invoke(summary_prompt)
+            # If abstract is too short, just use it as is to avoid LLM refusals
+            if len(abstract) < 1000:
+                summary = abstract
+            else:
+                summary_prompt = f"Summarize the following abstract into 2-5 concise key takeaway points. Use a bulleted list. If the text is already very short (<1000 characters), just return it as a list of points.\n\nAbstract:\n{abstract}"
+                summary = summary_model.invoke(summary_prompt)
+                
+                # Sanity check: if the LLM responded with a refusal or request for more info, fallback to original abstract
+                refusal_keywords = ["please provide", "paste the complete text", "cannot summarize", "only provided the word"]
+                if any(kw in summary.lower() for kw in refusal_keywords):
+                    summary = abstract
             
             # Create a document with the summary as content
             from langchain_core.documents import Document

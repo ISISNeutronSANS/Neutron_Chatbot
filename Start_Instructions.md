@@ -28,7 +28,7 @@ print(response)
 The Medium article describes a classic **RAG (Retrieval Augmented Generation)** architecture:
 
 1. Load Markdown files.
-2. Split into chunks.
+2. Extract the abstract of each document and uses an LLM to generate 2-5 key takeaways for indexing
 3. Create embeddings.
 4. Store in a vector database (ChromaDB).
 5. Retrieve relevant chunks for a user query.

@@ -32,8 +32,13 @@ NeutronGPT is a private, local RAG (Retrieval Augmented Generation) system desig
 
 5. **Start Chatbot**:
    ```bash
-   python src/chatbot.py
+   python -m src/chatbot.py
    ```
+   
+2. Enter your question. The chatbot will use the summarized index to retrieve relevant documents and provide an answer.
+3. Optional Filters: You can narrow down the search results using metadata filters. For example, to search only for documents related to a specific instrument, type:
+filter instrument=ZOOM
+4. Exit: Type  exit  or  quit  to stop the chatbot   
 
 ## Features
 
