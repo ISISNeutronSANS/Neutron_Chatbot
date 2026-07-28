@@ -77,7 +77,12 @@ def chat():
 
         print("\n--- Technical Sources ---")
         for doc in docs:
-            print(f"- {doc.metadata.get('source', 'Unknown')}")
+            source = doc.metadata.get('source', 'Unknown')
+            url = doc.metadata.get('url', 'Unknown')
+            if url and url != "Unknown":
+                print(f"- {source} (URL: {url})")
+            else:
+                print(f"- {source}")
 
 if __name__ == "__main__":
     chat()
