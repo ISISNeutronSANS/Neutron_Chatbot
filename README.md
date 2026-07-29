@@ -4,26 +4,66 @@ NeutronGPT is a private, local RAG (Retrieval Augmented Generation) system desig
 
 ## Architecture
 
-- **LLM**: `gemma4:cloud` via Ollama
-- **Embedding Model**: `mxbai-embed-large` via Ollama
+- **LLM**: e.g. `gemma4:cloud` via Ollama or equivalent lightweight AI model for text summarisation
+- **Embedding Model**: `mxbai-embed-large` via Ollama or equivalent AI model for embedding
 - **Vector Store**: ChromaDB
 - **Framework**: LangChain
 
+***
+
+# Recommended Architecture
+
+```text
+neutron-chatbot/
+│
+├── source/
+│   └── markdown/
+│       ├── instrument_guides/
+│       ├── user_manuals/
+│       ├── reduction_workflows/
+│       ├── publications/
+│       └── notes/   
+│
+├── src/
+│   ├── ingest.py
+│   ├── embeddings.py
+│   ├── query.py
+│   ├── chatbot.py
+│   ├── metadata.py
+│   ├── config.py
+│   └── chroma_db/
+│
+├── tests/
+│
+├── requirements.txt
+│
+└── README.md
+```
+
+## Non-Negotiable Rules
+
+- Never edit files under `./Source/`.
+
 ## Setup
 
-1. **Install Ollama** and pull the required models:
-   ```bash
-   ollama pull gemma4:cloud
-   ollama pull mxbai-embed-large
-   ```
 
-2. **Install dependencies**:
+1. **Install dependencies**:
    ```bash
    pip install -r requirements.txt
    ```
 
-3. **Prepare Data**:
+2. **Prepare Data**:
    Place your Markdown files in `data/markdown/`.
+
+3. ** Configure Provider**   
+# .env
+LLM_PROVIDER=google
+EMBED_PROVIDER=google
+GOOGLE_API_KEY=your-actual-api-key-here
+
+  Then index and chat as normal:
+python src/ingest.py
+python -m src/chatbot.py   
 
 4. **Index Documents**:
    ```bash

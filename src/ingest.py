@@ -6,7 +6,7 @@ from tqdm import tqdm
 from langchain_community.document_loaders import TextLoader
 from embeddings import get_embeddings
 from langchain_chroma import Chroma
-from langchain_ollama import OllamaLLM
+from llm import get_llm
 
 from config import *
 from metadata import extract_metadata, extract_abstract
@@ -59,7 +59,7 @@ def ingest():
     print(f"Found {len(markdown_files)} markdown files")
 
     # LLM for summarization
-    summary_model = OllamaLLM(model=LLM_MODEL)
+    summary_model = get_llm()
     
     processed_count = 0
     
@@ -89,7 +89,10 @@ def ingest():
                 summary = abstract
             else:
                 summary_prompt = f"Summarize the following abstract into 2-5 concise key takeaway points. Use a bulleted list. If the text is already very short (<1000 characters), just return it as a list of points.\n\nAbstract:\n{abstract}"
-                summary = summary_model.invoke(summary_prompt)
+                response = summary_model.invoke(summary_prompt)
+                
+                # Handle potential AIMessage (Google) and string (Ollama) responses
+                summary = response.content if hasattr(response, "content") else response
                 
                 # Sanity check: if the LLM responded with a refusal or request for more info, fallback to original abstract
                 refusal_keywords = ["please provide", "paste the complete text", "cannot summarize", "only provided the word"]
@@ -106,14 +109,7 @@ def ingest():
             # Use file path as unique ID to allow easy updates
             db.add_documents([doc], ids=[str(file)])
             
-            # Update FTS index with full content
-            fts_conn.execute("INSERT INTO documents_fts(documents_fts, path, content) VALUES (?, ?, ?)", ("delete", str(file), "")) 
-            # Note: FTS5 deletion requires a specific syntax or just clearing. 
-            # Actually, for simplicity, we'll just use a standard DELETE and INSERT if it were a normal table, 
-            # but since it's FTS5, the most reliable way to "replace" is to delete by matching the path 
-            # (if path was not a unique index, but FTS5 doesn't have traditional PKs).
-            # A better way to handle updates in FTS5 is to use a contentless table or just rebuild.
-            # But for this use case, we'll use a simple approach:
+            # Update FTS index with full content by deleting old record and inserting new one
             fts_conn.execute("DELETE FROM documents_fts WHERE path = ?", (str(file),))
             fts_conn.execute("INSERT INTO documents_fts(path, content) VALUES (?, ?)", (str(file), content))
             fts_conn.commit()

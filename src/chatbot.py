@@ -1,12 +1,10 @@
-from langchain_ollama import OllamaLLM
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
 
 from query import retrieve
-from config import LLM_MODEL
+from llm import get_llm
 
-model = OllamaLLM(
-    model=LLM_MODEL
-)
+model = get_llm()
 
 template = """
 You are a neutron scattering expert. 
@@ -25,7 +23,7 @@ Provide:
 """
 
 prompt = ChatPromptTemplate.from_template(template)
-chain = prompt | model
+chain = prompt | model | StrOutputParser()
 
 def chat():
     print("--- NeutronGPT Loaded ---")

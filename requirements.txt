@@ -2,6 +2,8 @@ langchain
 langchain-community
 langchain-ollama
 langchain-chroma
+langchain-google-genai
+python-dotenv
 chromadb
 unstructured
 markdown

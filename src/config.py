@@ -1,13 +1,29 @@
 # config.py
 
 import os
+from dotenv import load_dotenv
+
+# Load local environment variables from .env if present
+load_dotenv()
 
 # Paths
 DOC_PATH = "source/markdown"
-CHROMA_PATH = "data/chroma_db"
 
-# Models
-LLM_MODEL = "gemma4:cloud"
-EMBED_MODEL = "mxbai-embed-large"
+EMBED_PROVIDER = os.getenv("EMBED_PROVIDER", "ollama").lower()
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "ollama").lower()
+
+# Vector Store Path isolated by embedding provider to prevent dimension conflict
+CHROMA_PATH = f"data/chroma_db_{EMBED_PROVIDER}"
+
+# Models configuration
+OLLAMA_LLM_MODEL = "gemma4:cloud"
+OLLAMA_EMBED_MODEL = "mxbai-embed-large"
+
+GOOGLE_LLM_MODEL = "gemini-1.5-flash"
+GOOGLE_EMBED_MODEL = "text-embedding-004"
+
+# Maintain legacy names as fallbacks for compatibility where necessary
+LLM_MODEL = GOOGLE_LLM_MODEL if LLM_PROVIDER == "google" else OLLAMA_LLM_MODEL
+EMBED_MODEL = GOOGLE_EMBED_MODEL if EMBED_PROVIDER == "google" else OLLAMA_EMBED_MODEL
 
 

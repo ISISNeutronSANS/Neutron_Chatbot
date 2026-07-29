@@ -13,7 +13,7 @@ pip install langchain
 Please create a fully local, private "NeutronGPT" that can search and reason over \~10,000 ISIS, ILL, ESS, Mantid, NeXus and internal neutron-scattering Markdown documents using Ollama. The idea of this project comes from https://medium.com/@connect.hashblock/from-markdown-files-to-ai-chatbot-my-local-docs-q-a-setup-c0c4e6a2cf24
 
 
-A simple script to interact from langchain with Ollama is: 
+As an example, a simple script to interact from langchain with Ollama is: 
 
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama.llms import OllamaLLM
@@ -24,6 +24,7 @@ chain = prompt | model
 response = chain.invoke({"question": "What is LangChain?"})
 print(response)
 
+This needs to be modified for other AI model providers.
 
 The Medium article describes a classic **RAG (Retrieval Augmented Generation)** architecture:
 
@@ -36,8 +37,7 @@ The Medium article describes a classic **RAG (Retrieval Augmented Generation)** 
 
 For a **neutron scattering knowledge base with \~10,000 Markdown files**, I would make a few important modifications:
 
-* Use **Ollama**.
-* Use a local embedding model via a selected model in Ollama .
+* Use anembedding model via a selected model.
 * Store metadata (instrument, technique, facility, authors, title, date, Source Fulltext URL, journal identifier, DOI).
 * Support incremental updates.
 * Separate indexing from querying.
@@ -52,14 +52,12 @@ For a **neutron scattering knowledge base with \~10,000 Markdown files**, I woul
 neutron-chatbot/
 │
 ├── source/
-│   ├── markdown/
-│   │   ├── instrument_guides/
-│   │   ├── user_manuals/
-│   │   ├── reduction_workflows/
-│   │   ├── publications/
-│   │   └── notes/
-│   │
-│   └── chroma_db/
+│   └── markdown/
+│       ├── instrument_guides/
+│       ├── user_manuals/
+│       ├── reduction_workflows/
+│       ├── publications/
+│       └── notes/   
 │
 ├── src/
 │   ├── ingest.py
@@ -67,7 +65,8 @@ neutron-chatbot/
 │   ├── query.py
 │   ├── chatbot.py
 │   ├── metadata.py
-│   └── config.py
+│   ├── config.py
+│   └── chroma_db/
 │
 ├── tests/
 │
