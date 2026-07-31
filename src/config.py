@@ -6,6 +6,10 @@ from dotenv import load_dotenv
 # Load local environment variables from .env if present
 load_dotenv()
 
+# Automatically configure GOOGLE_APPLICATION_CREDENTIALS if the file exists and is not set
+if not os.getenv("GOOGLE_APPLICATION_CREDENTIALS") and os.path.exists("application_default_credentials.json"):
+    os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = "application_default_credentials.json"
+
 # Paths
 DOC_PATH = "source/markdown"
 
