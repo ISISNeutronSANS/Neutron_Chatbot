@@ -11,10 +11,6 @@ from llm import get_llm
 from config import *
 from metadata import extract_metadata, extract_abstract
 
-# Database to track file hashes for incremental updates
-HASH_DB = "data/hash_db.sqlite"
-FTS_DB = "data/content_fts.sqlite"
-
 def get_file_hash(file_path):
     hasher = hashlib.sha256()
     with open(file_path, 'rb') as f:

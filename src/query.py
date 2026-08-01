@@ -5,8 +5,6 @@ from pathlib import Path
 
 from config import *
 
-FTS_DB = "data/content_fts.sqlite"
-
 def get_retriever():
     embeddings = get_embeddings()
 

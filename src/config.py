@@ -10,14 +10,21 @@ load_dotenv()
 if not os.getenv("GOOGLE_APPLICATION_CREDENTIALS") and os.path.exists("application_default_credentials.json"):
     os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = "application_default_credentials.json"
 
+from pathlib import Path
+
+# Resolve project root dynamically relative to this file
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
 # Paths
-DOC_PATH = "source/markdown"
+DOC_PATH = str(PROJECT_ROOT / "source" / "markdown")
 
 EMBED_PROVIDER = os.getenv("EMBED_PROVIDER", "ollama").lower()
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "ollama").lower()
 
 # Vector Store Path isolated by embedding provider to prevent dimension conflict
-CHROMA_PATH = f"data/chroma_db_{EMBED_PROVIDER}"
+CHROMA_PATH = str(PROJECT_ROOT / "data" / f"chroma_db_{EMBED_PROVIDER}")
+HASH_DB = str(PROJECT_ROOT / "data" / "hash_db.sqlite")
+FTS_DB = str(PROJECT_ROOT / "data" / "content_fts.sqlite")
 
 # Models configuration
 OLLAMA_LLM_MODEL = "gemma4:cloud"

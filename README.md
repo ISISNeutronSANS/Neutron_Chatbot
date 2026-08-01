@@ -118,6 +118,11 @@ $env:PYTHONPATH="src;."
 venv\Scripts\python src/chatbot.py
 ```
 
+   1 set PYTHONPATH=src;.
+   2 set EMBED_PROVIDER=google
+   3 set LLM_PROVIDER=google
+   4 venv\Scripts\python src/chatbot.py
+
 ---
 
 ## Features
