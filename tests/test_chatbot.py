@@ -50,7 +50,7 @@ def test_chat_query_flow(mock_get_chain, mock_retrieve, mock_print, mock_input):
     chat()
     
     # Verify retrieve was called
-    mock_retrieve.assert_called_once_with('What is it?', filter_dict={})
+    mock_retrieve.assert_called_once_with('What is it?', filter_dict={}, k=40)
     # Verify chain was invoked
     mock_chain.invoke.assert_called_once()
     # Verify answer was printed

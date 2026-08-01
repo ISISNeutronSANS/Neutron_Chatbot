@@ -44,8 +44,9 @@ def keyword_search(query, k=5):
         print(f"Keyword search error: {e}")
         return []
 
-def retrieve(question, filter_dict=None):
+def retrieve(question, filter_dict=None, k=5):
     retriever = get_retriever()
+    retriever.search_kwargs["k"] = k
     
     if filter_dict:
         # Chroma filter format: {"instrument": "ZOOM"}
@@ -55,7 +56,7 @@ def retrieve(question, filter_dict=None):
     docs = retriever.invoke(question)
     
     # 2. Keyword Search
-    kw_docs = keyword_search(question)
+    kw_docs = keyword_search(question, k=k)
     
     # 3. Combine results, removing duplicates based on source path
     combined_docs = []
@@ -67,4 +68,4 @@ def retrieve(question, filter_dict=None):
             combined_docs.append(doc)
             seen_paths.add(path)
             
-    return combined_docs
+    return combined_docs[:k]

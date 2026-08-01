@@ -13,7 +13,7 @@ def get_chain():
         template = """
 You are a neutron scattering expert. 
 
-Answer the question using ONLY the supplied context. If the answer is not in the context, state that you do not know.
+Provide an overview and summary of the relevant documents from the supplied context to answer the question. If the answer is not in the context, state that you do not know.
 
 Context:
 {context}
@@ -22,7 +22,7 @@ Question:
 {question}
 
 Provide:
-1. A clear and concise Answer.
+1. A clear and concise Answer/Overview.
 2. A "Sources" section listing the file paths of the documents used.
 """
         prompt = ChatPromptTemplate.from_template(template)
@@ -55,17 +55,30 @@ def chat():
         if not user_input:
             continue
 
-        # Retrieve relevant documents
-        docs = retrieve(user_input, filter_dict=current_filter)
+        # Retrieve relevant documents (up to top 40)
+        docs = retrieve(user_input, filter_dict=current_filter, k=40)
 
         if not docs:
             print("\nNo relevant documents found in the knowledge base.")
             continue
 
-        context = "\n\n".join(
-            doc.page_content
-            for doc in docs
-        )
+        # Format context with metadata for each relevant publication for a better overview
+        context_parts = []
+        for i, doc in enumerate(docs):
+            source = doc.metadata.get("source", "Unknown")
+            title = doc.metadata.get("title", "Unknown Title")
+            author = doc.metadata.get("author", "Unknown Author")
+            date = doc.metadata.get("date", "Unknown Date")
+            context_parts.append(
+                f"Document [{i+1}]:\n"
+                f"Title: {title}\n"
+                f"Author: {author}\n"
+                f"Date: {date}\n"
+                f"Source Path: {source}\n"
+                f"Content Summary:\n{doc.page_content}\n"
+                "----------------------------------------"
+            )
+        context = "\n\n".join(context_parts)
 
         chain = get_chain()
         response = chain.invoke(
