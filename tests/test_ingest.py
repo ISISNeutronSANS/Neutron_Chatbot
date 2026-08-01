@@ -126,3 +126,42 @@ def test_ingest_incremental(mock_get_embeddings, mock_chroma, mock_get_llm, temp
         file1.write_text("## Abstract\nContent 2")
         ingest()
         assert mock_db_instance.add_documents.call_count == 2
+
+@patch('src.ingest.get_llm')
+@patch('src.ingest.Chroma')
+@patch('src.ingest.get_embeddings')
+def test_ingest_limit(mock_get_embeddings, mock_chroma, mock_get_llm, temp_dir, mock_db_path, mock_fts_path):
+    markdown_dir = temp_dir / "markdown"
+    markdown_dir.mkdir()
+    file1 = markdown_dir / "test1.md"
+    file1.write_text("## Abstract\nContent 1")
+    file2 = markdown_dir / "test2.md"
+    file2.write_text("## Abstract\nContent 2")
+    file3 = markdown_dir / "test3.md"
+    file3.write_text("## Abstract\nContent 3")
+    
+    # Mock LLM response
+    mock_llm_instance = MagicMock()
+    mock_llm_instance.invoke.return_value = "Summary"
+    mock_get_llm.return_value = mock_llm_instance
+
+    with patch('src.ingest.DOC_PATH', str(markdown_dir)), \
+         patch('src.ingest.CHROMA_PATH', str(temp_dir / "chroma")), \
+         patch('src.ingest.HASH_DB', mock_db_path), \
+         patch('src.ingest.FTS_DB', mock_fts_path):
+        
+        mock_db_instance = MagicMock()
+        mock_chroma.return_value = mock_db_instance
+        
+        # Test explicit limit
+        ingest(limit=2)
+        assert mock_db_instance.add_documents.call_count == 2
+        
+        # Reset call count
+        mock_db_instance.add_documents.reset_mock()
+        
+        # Test environment variable limit
+        with patch.dict('os.environ', {'INGEST_LIMIT': '1'}):
+            ingest()
+            assert mock_db_instance.add_documents.call_count == 1
+

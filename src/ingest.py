@@ -44,7 +44,16 @@ def update_hash(conn, file_path, current_hash):
     conn.execute("INSERT OR REPLACE INTO files (path, hash) VALUES (?, ?)", (str(file_path), current_hash))
     conn.commit()
 
-def ingest():
+def ingest(limit=None):
+    if limit is None:
+        import os
+        env_limit = os.getenv("INGEST_LIMIT")
+        if env_limit:
+            try:
+                limit = int(env_limit)
+            except ValueError:
+                pass
+
     conn = init_hash_db()
     fts_conn = init_fts_db()
     embeddings = get_embeddings()
@@ -64,6 +73,10 @@ def ingest():
     processed_count = 0
     
     for file in tqdm(markdown_files, desc="Processing files"):
+        if limit is not None and processed_count >= limit:
+            print(f"Reached ingestion limit of {limit} files. Stopping.")
+            break
+
         current_hash = get_file_hash(file)
         if not should_process(conn, file, current_hash):
             continue

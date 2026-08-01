@@ -4,9 +4,13 @@ from langchain_core.output_parsers import StrOutputParser
 from query import retrieve
 from llm import get_llm
 
-model = get_llm()
+_chain = None
 
-template = """
+def get_chain():
+    global _chain
+    if _chain is None:
+        model = get_llm()
+        template = """
 You are a neutron scattering expert. 
 
 Answer the question using ONLY the supplied context. If the answer is not in the context, state that you do not know.
@@ -21,9 +25,9 @@ Provide:
 1. A clear and concise Answer.
 2. A "Sources" section listing the file paths of the documents used.
 """
-
-prompt = ChatPromptTemplate.from_template(template)
-chain = prompt | model | StrOutputParser()
+        prompt = ChatPromptTemplate.from_template(template)
+        _chain = prompt | model | StrOutputParser()
+    return _chain
 
 def chat():
     print("--- NeutronGPT Loaded ---")
@@ -63,6 +67,7 @@ def chat():
             for doc in docs
         )
 
+        chain = get_chain()
         response = chain.invoke(
             {
                 "context": context,

@@ -3,6 +3,7 @@ langchain-community
 langchain-ollama
 langchain-chroma
 langchain-google-genai
+google-cloud-aiplatform
 python-dotenv
 chromadb
 unstructured

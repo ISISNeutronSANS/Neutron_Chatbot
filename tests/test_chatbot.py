@@ -5,8 +5,8 @@ from src.chatbot import chat
 @patch('src.chatbot.input')
 @patch('src.chatbot.print')
 @patch('src.chatbot.retrieve')
-@patch('src.chatbot.chain')
-def test_chat_exit(mock_chain, mock_retrieve, mock_print, mock_input):
+@patch('src.chatbot.get_chain')
+def test_chat_exit(mock_get_chain, mock_retrieve, mock_print, mock_input):
     # Simulate user typing 'exit'
     mock_input.return_value = 'exit'
     
@@ -18,8 +18,8 @@ def test_chat_exit(mock_chain, mock_retrieve, mock_print, mock_input):
 @patch('src.chatbot.input')
 @patch('src.chatbot.print')
 @patch('src.chatbot.retrieve')
-@patch('src.chatbot.chain')
-def test_chat_filter_update(mock_chain, mock_retrieve, mock_print, mock_input):
+@patch('src.chatbot.get_chain')
+def test_chat_filter_update(mock_get_chain, mock_retrieve, mock_print, mock_input):
     # Simulate user: filter instrument=ZOOM -> exit
     mock_input.side_effect = ['filter instrument=ZOOM', 'exit']
     
@@ -31,8 +31,8 @@ def test_chat_filter_update(mock_chain, mock_retrieve, mock_print, mock_input):
 @patch('src.chatbot.input')
 @patch('src.chatbot.print')
 @patch('src.chatbot.retrieve')
-@patch('src.chatbot.chain')
-def test_chat_query_flow(mock_chain, mock_retrieve, mock_print, mock_input):
+@patch('src.chatbot.get_chain')
+def test_chat_query_flow(mock_get_chain, mock_retrieve, mock_print, mock_input):
     # Simulate user: Question -> exit
     mock_input.side_effect = ['What is it?', 'exit']
     
@@ -43,7 +43,9 @@ def test_chat_query_flow(mock_chain, mock_retrieve, mock_print, mock_input):
     mock_retrieve.return_value = [mock_doc]
     
     # Mock LLM response
+    mock_chain = MagicMock()
     mock_chain.invoke.return_value = "The answer is X"
+    mock_get_chain.return_value = mock_chain
     
     chat()
     
